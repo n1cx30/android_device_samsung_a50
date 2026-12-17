@@ -35,6 +35,7 @@ jobs:
           rm -rf device/samsung/a50
           mkdir -p device/samsung/a50
           cp -r $GITHUB_WORKSPACE/device/samsung/a50/* device/samsung/a50/
+          sed -i 's/\r$//' device/samsung/a50/*.sh device/samsung/a50/*.mk 2>/dev/null || true
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_USE_TWRP_RECOVERY_IMAGE_BUILDER=1
           source build/envsetup.sh
