@@ -23,11 +23,11 @@ jobs:
 
       - name: Init and sync OrangeFox 12.1 source
         run: |
-          mkdir -p ~/fox_12.1 && cd ~/fox_12.1
           git config --global user.name "n1cx30"
           git config --global user.email "n1cx30@users.noreply.github.com"
-          repo init --depth=1 -u https://gitlab.com/OrangeFox/Manifest.git -b fox_12.1
-          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+          git clone https://gitlab.com/OrangeFox/sync.git ~/OrangeFox_sync/sync
+          cd ~/OrangeFox_sync/sync
+          yes | ./orangefox_sync.sh --branch 12.1 --path ~/fox_12.1
 
       - name: Copy A50 device tree and build recovery
         run: |
@@ -40,4 +40,3 @@ jobs:
           source build/envsetup.sh
           lunch twrp_a50-eng
           mka -j$(nproc --all) recoveryimage
-          
