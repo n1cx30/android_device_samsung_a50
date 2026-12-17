@@ -12,9 +12,32 @@ jobs:
         with:
           path: device/samsung/a50
 
-      - name: Prepare workspace
+      - name: Install build tools and repo
         run: |
-          mkdir -p out/target/product/a50
-          ls -la device/samsung/a50
-          tail -n 6 device/samsung/a50/BoardConfig.mk
+          sudo apt-get update
+          sudo apt-get install -y git-core gnupg flex bison build-essential zip curl zlib1g-dev libc6-dev-i386 x11proto-core-dev libx11-dev lib32z1-dev libgl1-mesa-dev libxml2-utils xsltproc unzip fontconfig python3 python3-pip
+          mkdir -p ~/bin
+          curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          chmod a+rx ~/bin/repo
+          echo "$HOME/bin" >> $GITHUB_PATH
+
+      - name: Init and sync OrangeFox 12.1 source
+        run: |
+          mkdir -p ~/fox_12.1 && cd ~/fox_12.1
+          git config --global user.name "n1cx30"
+          git config --global user.email "n1cx30@users.noreply.github.com"
+          repo init --depth=1 -u https://gitlab.com/OrangeFox/Manifest.git -b fox_12.1
+          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+
+      - name: Copy A50 device tree and build recovery
+        run: |
+          cd ~/fox_12.1
+          rm -rf device/samsung/a50
+          mkdir -p device/samsung/a50
+          cp -r $GITHUB_WORKSPACE/device/samsung/a50/* device/samsung/a50/
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_USE_TWRP_RECOVERY_IMAGE_BUILDER=1
+          source build/envsetup.sh
+          lunch twrp_a50-eng
+          mka -j$(nproc --all) recoveryimage
           
