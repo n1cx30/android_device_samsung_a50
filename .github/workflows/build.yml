@@ -1,0 +1,20 @@
+name: Build OrangeFox A50
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+        with:
+          path: device/samsung/a50
+
+      - name: Prepare workspace
+        run: |
+          mkdir -p out/target/product/a50
+          ls -la device/samsung/a50
+          tail -n 6 device/samsung/a50/BoardConfig.mk
+          
