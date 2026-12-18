@@ -35,9 +35,15 @@ jobs:
           rm -rf device/samsung/a50
           mkdir -p device/samsung/a50
           cp -r $GITHUB_WORKSPACE/device/samsung/a50/* device/samsung/a50/
-          sed -i 's/\r$//' device/samsung/a50/*.sh device/samsung/a50/*.mk 2>/dev/null || true
+          find device/samsung/a50 -type f \( -name "*.sh" -o -name "*.mk" \) -exec sed -i 's/\r$//' {} +
+          ls -la device/samsung/a50
+          cat device/samsung/a50/AndroidProducts.mk
           export ALLOW_MISSING_DEPENDENCIES=true
           export FOX_USE_TWRP_RECOVERY_IMAGE_BUILDER=1
+          set +e
           source build/envsetup.sh
+          ENV_STATUS=$?
+          set -e
+          echo "envsetup exit status: $ENV_STATUS"
           lunch twrp_a50-eng
           mka -j$(nproc --all) recoveryimage
