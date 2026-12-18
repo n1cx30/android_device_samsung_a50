@@ -47,3 +47,13 @@ jobs:
           echo "envsetup exit status: $ENV_STATUS"
           lunch twrp_a50-eng
           mka -j$(nproc --all) recoveryimage
+      - name: Upload recovery artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orangefox-a50-output
+          path: |
+            ~/fox_12.1/out/target/product/a50/recovery.img
+            ~/fox_12.1/out/target/product/a50/OrangeFox*.zip
+            ~/fox_12.1/out/target/product/a50/*.zip
+          if-no-files-found: warn
